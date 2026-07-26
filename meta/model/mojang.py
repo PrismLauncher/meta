@@ -6,6 +6,7 @@ from pydantic import field_validator, Field
 
 from . import (
     MetaBase,
+    MetaRootModel,
     MojangArtifactBase,
     MojangAssets,
     MojangArtifact,
@@ -159,24 +160,20 @@ class LibraryPatch(MetaBase):
         return target.name in self.match
 
 
-class LibraryPatches(MetaBase):
-    __root__: List[LibraryPatch]
-
+class LibraryPatches(MetaRootModel[List[LibraryPatch]]):
     def __iter__(self) -> Iterator[LibraryPatch]:
-        return iter(self.__root__)
+        return iter(self.root)
 
     def __getitem__(self, item) -> LibraryPatch:
-        return self.__root__[item]
+        return self.root[item]
 
 
-class LegacyServices(MetaBase):
-    __root__: List[str]
-
+class LegacyServices(MetaRootModel[List[str]]):
     def __iter__(self) -> Iterator[str]:
-        return iter(self.__root__)
+        return iter(self.root)
 
     def __getitem__(self, item) -> str:
-        return self.__root__[item]
+        return self.root[item]
 
 
 class MojangArguments(MetaBase):
@@ -222,14 +219,14 @@ class MojangJavaRuntime(MetaBase):
     version: MojangJavaIndexVersion
 
 
-class MojangJavaIndexEntry(MetaBase):
-    __root__: dict[MojangJavaComponent, list[MojangJavaRuntime]]
-
+class MojangJavaIndexEntry(
+    MetaRootModel[dict[MojangJavaComponent, list[MojangJavaRuntime]]]
+):
     def __iter__(self) -> Iterator[MojangJavaComponent]:
-        return iter(self.__root__)
+        return iter(self.root)
 
     def __getitem__(self, item) -> list[MojangJavaRuntime]:
-        return self.__root__[item]
+        return self.root[item]
 
 
 class MojangJavaOsName(StrEnum):
@@ -243,14 +240,12 @@ class MojangJavaOsName(StrEnum):
     WindowsX86 = "windows-x86"
 
 
-class JavaIndex(MetaBase):
-    __root__: dict[MojangJavaOsName, MojangJavaIndexEntry]
-
+class JavaIndex(MetaRootModel[dict[MojangJavaOsName, MojangJavaIndexEntry]]):
     def __iter__(self) -> Iterator[MojangJavaOsName]:
-        return iter(self.__root__)
+        return iter(self.root)
 
     def __getitem__(self, item) -> MojangJavaIndexEntry:
-        return self.__root__[item]
+        return self.root[item]
 
 
 class MojangVersion(MetaBase):

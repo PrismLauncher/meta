@@ -40,11 +40,11 @@ class NeoForgeEntry(MetaBase):
 class NeoForgeMCVersionInfo(MetaBase):
     latest: Optional[str] = None
     recommended: Optional[str] = None
-    versions: List[str] = Field([])
+    versions: List[str] = Field(default_factory=list)
 
 
 class DerivedNeoForgeIndex(MetaBase):
-    versions: Dict[str, NeoForgeEntry] = Field({})
+    versions: Dict[str, NeoForgeEntry] = Field(default_factory=dict)
 
 
 class FMLLib(
@@ -150,7 +150,6 @@ class ProcessorSpec(MetaBase):
 
 
 class NeoForgeInstallerProfileV2(MetaBase):
-    _comment: Optional[List[str]] = None
     spec: Optional[int] = None
     profile: Optional[str] = None
     version: Optional[str] = None

@@ -4,6 +4,7 @@ import re
 from operator import attrgetter
 from typing import Collection
 
+from meta.common import load_model
 from meta.common import ensure_component_dir, launcher_path, upstream_path, eprint
 from meta.common.conflicts import loader_conflicts
 from meta.common.neoforge import (
@@ -51,8 +52,9 @@ def version_from_build_system_installer(
     v.maven_files = []
 
     # load the locally cached installer file info and use it to add the installer entry in the json
-    info = InstallerInfo.parse_file(
-        os.path.join(UPSTREAM_DIR, INSTALLER_INFO_DIR, f"{version.long_version}.json")
+    info = load_model(
+        InstallerInfo,
+        os.path.join(UPSTREAM_DIR, INSTALLER_INFO_DIR, f"{version.long_version}.json"),
     )
     installer_lib = Library(
         name=GradleSpecifier(
@@ -98,8 +100,8 @@ def version_from_build_system_installer(
 
 def main():
     # load the locally cached version list
-    remote_versions = DerivedNeoForgeIndex.parse_file(
-        os.path.join(UPSTREAM_DIR, DERIVED_INDEX_FILE)
+    remote_versions = load_model(
+        DerivedNeoForgeIndex, os.path.join(UPSTREAM_DIR, DERIVED_INDEX_FILE)
     )
     recommended_versions = []
 
@@ -136,10 +138,12 @@ def main():
 
         eprint(installer_version_filepath)
         if not os.path.isfile(installer_version_filepath):
-            eprint(f"Skipped version {installer_version_filepath} as it does not have an installer version manifest")
+            eprint(
+                f"Skipped version {installer_version_filepath} as it does not have an installer version manifest"
+            )
             continue
-        installer = MojangVersion.parse_file(installer_version_filepath)
-        profile = NeoForgeInstallerProfileV2.parse_file(profile_filepath)
+        installer = load_model(MojangVersion, installer_version_filepath)
+        profile = load_model(NeoForgeInstallerProfileV2, profile_filepath)
         v = version_from_build_system_installer(installer, profile, version)
 
         # we can get the minecraft version from the profile json info, so let's just do that instead of hacky regex

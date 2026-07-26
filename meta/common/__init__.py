@@ -72,12 +72,9 @@ def replace_old_launchermeta_url(url: str):
     return url
 
 
-def get_all_bases(cls: type, bases: Optional[list[type]] = None):
-    bases = bases or []
-    bases.append(cls)
-    for c in cls.__bases__:
-        get_all_bases(c, bases)
-    return tuple(bases)
+def load_model(model_cls: Any, path: str):
+    with open(path, "rb") as f:
+        return model_cls.model_validate_json(f.read())
 
 
 def merge_dict(base: dict[Any, Any], overlay: dict[Any, Any]):

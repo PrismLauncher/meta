@@ -3,6 +3,7 @@ import json
 import os
 import zipfile
 
+from meta.common import load_model
 from meta.common import upstream_path, ensure_upstream_dir, default_session
 from meta.common.http import download_binary_file
 from meta.common.mojang import (
@@ -92,7 +93,7 @@ def update_javas():
     r = sess.get(MOJANG_JAVA_URL)
     r.raise_for_status()
 
-    remote_javas = JavaIndex(__root__=r.json())
+    remote_javas = JavaIndex(r.json())
 
     java_manifest_path = os.path.join(UPSTREAM_DIR, JAVA_MANIFEST_FILE)
 
@@ -134,7 +135,7 @@ def main():
     if os.path.exists(version_manifest_path):
         # get the local version list
         current_versions = MojangIndexWrap(
-            MojangIndex.parse_file(version_manifest_path)
+            load_model(MojangIndex, version_manifest_path)
         )
         local_ids = set(current_versions.versions.keys())
 
@@ -160,7 +161,7 @@ def main():
     # deal with experimental snapshots separately
     if os.path.exists(STATIC_EXPERIMENTS_FILE):
         experiments = ExperimentIndexWrap(
-            ExperimentIndex.parse_file(STATIC_EXPERIMENTS_FILE)
+            load_model(ExperimentIndex, STATIC_EXPERIMENTS_FILE)
         )
         experiment_ids = set(experiments.versions.keys())
 
@@ -177,7 +178,7 @@ def main():
     # deal with old snapshots
     if os.path.exists(STATIC_OLD_SNAPSHOTS_FILE):
         old_snapshots = OldSnapshotIndexWrap(
-            OldSnapshotIndex.parse_file(STATIC_OLD_SNAPSHOTS_FILE)
+            load_model(OldSnapshotIndex, STATIC_OLD_SNAPSHOTS_FILE)
         )
         old_snapshots_ids = set(old_snapshots.versions.keys())
 

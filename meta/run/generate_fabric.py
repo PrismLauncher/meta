@@ -1,6 +1,7 @@
 import json
 import os
 
+from meta.common import load_model
 from meta.common import (
     ensure_component_dir,
     launcher_path,
@@ -26,14 +27,15 @@ ensure_component_dir(INTERMEDIARY_COMPONENT)
 
 
 def load_jar_info(artifact_key) -> FabricJarInfo:
-    return FabricJarInfo.parse_file(
-        os.path.join(UPSTREAM_DIR, JARS_DIR, f"{artifact_key}.json")
+    return load_model(
+        FabricJarInfo, os.path.join(UPSTREAM_DIR, JARS_DIR, f"{artifact_key}.json")
     )
 
 
 def load_installer_info(version) -> FabricInstallerDataV1:
-    return FabricInstallerDataV1.parse_file(
-        os.path.join(UPSTREAM_DIR, INSTALLER_INFO_DIR, f"{version}.json")
+    return load_model(
+        FabricInstallerDataV1,
+        os.path.join(UPSTREAM_DIR, INSTALLER_INFO_DIR, f"{version}.json"),
     )
 
 

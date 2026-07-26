@@ -4,6 +4,7 @@ import os
 from typing import Optional
 from functools import reduce
 
+from meta.common import load_model
 from meta.common import ensure_component_dir, launcher_path, upstream_path
 
 from meta.common.java import (
@@ -359,10 +360,11 @@ def main():
     print("Processing Adoptium Releases")
     adoptium_path = os.path.join(UPSTREAM_DIR, ADOPTIUM_DIR, "available_releases.json")
     if os.path.exists(adoptium_path):
-        adoptium_available_releases = AdoptxAvailableReleases.parse_file(adoptium_path)
+        adoptium_available_releases = load_model(AdoptxAvailableReleases, adoptium_path)
         for major in adoptium_available_releases.available_releases:
-            adoptium_releases = AdoptxReleases.parse_file(
-                os.path.join(UPSTREAM_DIR, ADOPTIUM_VERSIONS_DIR, f"java{major}.json")
+            adoptium_releases = load_model(
+                AdoptxReleases,
+                os.path.join(UPSTREAM_DIR, ADOPTIUM_VERSIONS_DIR, f"java{major}.json"),
             )
             for _, rls in adoptium_releases:
                 for binary in rls.binaries:
@@ -388,14 +390,14 @@ def main():
     print("Processing OpenJ9 Releases")
     openj9_path = os.path.join(UPSTREAM_DIR, OPENJ9_DIR, "available_releases.json")
     if os.path.exists(openj9_path):
-        openj9_available_releases = AdoptxAvailableReleases.parse_file(openj9_path)
+        openj9_available_releases = load_model(AdoptxAvailableReleases, openj9_path)
         for major in openj9_available_releases.available_releases:
             path = os.path.join(UPSTREAM_DIR, OPENJ9_VERSIONS_DIR, f"java{major}.json")
 
             if not os.path.exists(path):
                 continue
 
-            openj9_releases = AdoptxReleases.parse_file(path)
+            openj9_releases = load_model(AdoptxReleases, path)
             for _, rls in openj9_releases:
                 for binary in rls.binaries:
                     if (
@@ -420,12 +422,13 @@ def main():
     print("Processing Azul Packages")
     azul_path = os.path.join(UPSTREAM_DIR, AZUL_DIR, "packages.json")
     if os.path.exists(azul_path):
-        azul_packages = ZuluPackageList.parse_file(azul_path)
+        azul_packages = load_model(ZuluPackageList, azul_path)
         for _, pkg in azul_packages:
-            pkg_detail = ZuluPackageDetail.parse_file(
+            pkg_detail = load_model(
+                ZuluPackageDetail,
                 os.path.join(
                     UPSTREAM_DIR, AZUL_VERSIONS_DIR, f"{pkg.package_uuid}.json"
-                )
+                ),
             )
             major = pkg_detail.java_version[0]
             if major < 8 or pkg_detail.java_package_type is not AzulJavaPackageType.Jre:
@@ -471,8 +474,8 @@ def main():
         return runtime
 
     print("Processing Mojang Javas")
-    mojang_java_manifest = JavaIndex.parse_file(
-        os.path.join(UPSTREAM_DIR, JAVA_MANIFEST_FILE)
+    mojang_java_manifest = load_model(
+        JavaIndex, os.path.join(UPSTREAM_DIR, JAVA_MANIFEST_FILE)
     )
     # print(mojang_java_manifest)
     for mojang_os_name in mojang_java_manifest:

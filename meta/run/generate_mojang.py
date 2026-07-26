@@ -1,5 +1,6 @@
 import copy
 import hashlib
+import json
 import re
 import os
 from collections import defaultdict, namedtuple
@@ -8,6 +9,7 @@ from pprint import pprint
 from packaging import version as pversion
 from typing import Optional, List
 
+from meta.common import load_model
 from meta.common import ensure_component_dir, launcher_path, upstream_path
 from meta.common.mojang import (
     STATIC_LEGACY_SERVICES_FILE,
@@ -28,7 +30,6 @@ from meta.model import (
     Dependency,
     MetaPackage,
     MojangRule,
-    MojangRules,
     OSRule,
 )
 from meta.model.mojang import (
@@ -141,10 +142,17 @@ BAD_VARIANTS = [
 ]
 
 
-def add_or_get_bucket(buckets, rules: Optional[MojangRules]) -> MetaVersion:
+def add_or_get_bucket(buckets, rules: Optional[List[MojangRule]]) -> MetaVersion:
     rule_hash = None
     if rules:
-        rule_hash = hash(rules.json())
+        rule_hash = hash(
+            json.dumps(
+                [
+                    r.model_dump(mode="json", by_alias=True, exclude_none=True)
+                    for r in rules
+                ]
+            )
+        )
 
     if rule_hash in buckets:
         bucket = buckets[rule_hash]
@@ -247,7 +255,7 @@ def adapt_new_style_jvm_arguments(arguments):
     return result
 
 
-def is_macos_only(rules: Optional[MojangRules]):
+def is_macos_only(rules: Optional[List[MojangRule]]):
     allows_osx = False
     allows_all = False
     # print("Considering", specifier, "rules", rules)
@@ -288,7 +296,7 @@ GENERIC_OS = {
 def remove_allow_rule(lib: Library, os_name: str) -> None:
     if not lib.rules:
         return
-    lib.rules.__root__ = [
+    lib.rules = [
         rule
         for rule in lib.rules
         if not (
@@ -332,9 +340,9 @@ def allow_arch_native(lib: Library) -> None:
         if os_name not in allowed:
             rule = MojangRule(action="allow", os=OSRule(name=os_name))
             if lib.rules is None:
-                lib.rules = MojangRules(__root__=[rule])
+                lib.rules = [rule]
             else:
-                lib.rules.__root__.append(rule)
+                lib.rules.append(rule)
 
 
 def patch_library(lib: Library, patches: LibraryPatches) -> List[Library]:
@@ -450,9 +458,9 @@ def version_has_split_natives(v: MojangVersion) -> bool:
 
 def main():
     # get the local version list
-    override_index = LegacyOverrideIndex.parse_file(STATIC_OVERRIDES_FILE)
-    legacy_services = LegacyServices.parse_file(STATIC_LEGACY_SERVICES_FILE)
-    library_patches = LibraryPatches.parse_file(LIBRARY_PATCHES_FILE)
+    override_index = load_model(LegacyOverrideIndex, STATIC_OVERRIDES_FILE)
+    legacy_services = load_model(LegacyServices, STATIC_LEGACY_SERVICES_FILE)
+    library_patches = load_model(LibraryPatches, LIBRARY_PATCHES_FILE)
 
     found_any_lwjgl3 = False
 
@@ -462,7 +470,7 @@ def main():
             # skip non JSON files
             continue
         print("Processing", filename)
-        mojang_version = MojangVersion.parse_file(input_file)
+        mojang_version = load_model(MojangVersion, input_file)
         v = mojang_version.to_meta_version(
             "Minecraft", MINECRAFT_COMPONENT, mojang_version.id
         )
@@ -694,9 +702,14 @@ def main():
 
         if decided_variant and passed_variants == 1 and unknown_variants == 0:
             process_single_variant(decided_variant.version, library_patches)
+        elif unknown_variants > 0:
+            raise Exception(
+                "Unknown variant(s) for version %s.\nPlease update PASS_VARIANTS and/or BAD_VARIANTS."
+                % lwjglVersionVariant
+            )
         else:
             raise Exception(
-                "No variant decided for version %s out of %d possible ones and %d unknown ones."
+                "No variant decided for version %s out of %d possible ones and %d unknown ones.\nPlease update PASS_VARIANTS and/or BAD_VARIANTS."
                 % (lwjglVersionVariant, passed_variants, unknown_variants)
             )
 
@@ -710,7 +723,7 @@ def main():
         )
 
     mojang_index = MojangIndexWrap(
-        MojangIndex.parse_file(os.path.join(UPSTREAM_DIR, VERSION_MANIFEST_FILE))
+        load_model(MojangIndex, os.path.join(UPSTREAM_DIR, VERSION_MANIFEST_FILE))
     )
 
     minecraft_package = MetaPackage(uid=MINECRAFT_COMPONENT, name="Minecraft")
