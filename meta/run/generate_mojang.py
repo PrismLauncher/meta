@@ -93,9 +93,9 @@ LOG4J_HASHES = {
 # We want versions that contain natives for all platforms. If there are multiple, pick the latest one
 # LWJGL versions we want
 PASS_VARIANTS = [
-    "40ee0dc8739c4539b51df3a92386941bd1d9d911",  # 3.4.3 (2026-09-01 11:29:01+00:00)
+    "afbe4bd9a1700fae0834fdfc834b4c0f19188aa2",  # 3.4.3 (2026-09-01 11:29:01+00:00)
     "fd17e8d3473d57ff4141a36cbfcfabade5fbb7c5",  # 3.4.2 (2026-07-21 11:45:42+00:00)
-    "317adbdf3b02845f7240549bb4aaa5fcd1344c49",  # 3.4.1 (2026-07-16 13:59:30+00:00) SDL
+    "c676f0ddd64cbf889c144793a4b7cdf39b08dc60",  # 3.4.1 (2026-07-16 13:59:30+00:00) SDL
     "2b00f31688148fc95dbc8c8ef37308942cf0dce0",  # 3.3.6 (2025-10-21 11:38:51+00:00)
     "73974b3af2afeb5b272ffbadcd7963014387c84f",  # 3.3.3 (2024-05-22 16:25:41+00:00)
     "765b4ab443051d286bdbb1c19cd7dc86b0792dce",  # 3.3.2 (2024-01-17 13:19:20+00:00)
@@ -113,12 +113,14 @@ PASS_VARIANTS = [
 
 # LWJGL versions we def. don't want!
 BAD_VARIANTS = [
-    "02a9f886ad37d391d2b34a08800e8bd852b92059",  # 3.4.3 (2026-09-08 13:04:44+00:00) no lwjgl-spng
+    "4d34bbfc9b9944fc048c2da6b251b26040ea610e",  # 3.4.3 (2026-08-25 12:53:43+00:00)
+    "941b1e03fb28e63748fbcc988b051cee73ee586b",  # 3.4.3 (2026-09-08 13:04:44+00:00) no lwjgl-spng
+    "8ba8287872295c37a70f7fab2a4febd6a98710bc",  # 3.4.3 (2026-09-04 11:54:52+00:00) no lwjgl-spng
     "b510ab8669cd8b031298f171aa810c7d3e7acb8f",  # 3.4.3 (2026-08-25 12:53:43+00:00) no lwjgl-spng
     "17754e4d1045947c3b99d22b9db7e75bfb6d252a",  # 3.4.2 (2026-08-17 11:46:16+00:00) removed tinyfd
-    "0ab5c885c21dfd8133277e8f557839f5fab35311",  # 3.4.1 (2026-05-26 13:48:31+00:00) no SDL
-    "472ee33f7a1294822aa2d617cd6ccdfd92f949a0",  # 3.4.1 (2026-04-07 11:52:43+00:00) vulkan, has significant performance regressions
-    "1fd0e4d1f0f7c97e8765a69d38225e1f27ee14ef",  # 3.4.1 (2026-02-17 12:42:24+00:00) before vulkan
+    "99e4af884d970ab4f137b6191727f4cf8b78896c",  # 3.4.1 (2026-02-17 12:42:24+00:00) before vulkan
+    "528834ad9c726ace71df4d152d77b695e9ab7a29",  # 3.4.1 (2026-04-07 11:52:43+00:00) vulkan, has significant performance regressions
+    "528202160cf3e8c1e04d14f80cb0b2917c09165a",  # 3.4.1 (2026-06-30 12:45:43+00:00)
     "6f32ef730d05562ede7db0b845b72ea16dd239d5",  # 3.3.3 (2024-05-29 12:04:43+00:00) missing os rule for freetype natives-macos-patch
     "8a9b08f11271eb4de3b50e5d069949500b2c7bc1",  # 3.3.3 (2024-04-03 11:49:39+00:00) seems to have a broken libfreetype for macOS x86_64
     "79bde9e46e9ad9accebda11e8293ed08d80dbdc3",  # 3.3.2 (2023-08-30 11:24:35+00:00) does not have lwjgl-freetype
@@ -235,7 +237,7 @@ def adapt_new_style_jvm_arguments(arguments):
     for arg in arguments.jvm:
         if not isinstance(arg, str):
             continue
-        
+
         if not any(arg.startswith(x) for x in PREFIXES):
             continue
 
@@ -365,6 +367,7 @@ def process_single_variant(lwjgl_variant: MetaVersion, patches: LibraryPatches):
     for lib in v.libraries:
         new_libraries += patch_library(lib, patches)
     v.libraries += list(dict.fromkeys(new_libraries))
+    v.libraries = filter_downloadable_libraries(v.libraries)
 
     if lwjgl_version[0] == "2":
         filename = os.path.join(LAUNCHER_DIR, LWJGL_COMPONENT, f"{lwjgl_version}.json")
@@ -422,6 +425,19 @@ def lib_is_split_native(lib: Library) -> bool:
     if lib.name.classifier and lib.name.classifier.startswith("natives-"):
         return True
     return False
+
+
+def filter_downloadable_libraries(libraries: List[Library]) -> List[Library]:
+    downloadable = []
+    for lib in libraries:
+        has_downloads = lib.downloads and (
+            lib.downloads.artifact is not None or lib.downloads.classifiers
+        )
+        if has_downloads or lib.url is not None:
+            downloadable.append(lib)
+        else:
+            print("Skipping library without downloads:", lib.name)
+    return downloadable
 
 
 def version_has_split_natives(v: MojangVersion) -> bool:
@@ -563,7 +579,9 @@ def main():
             # remove the common bucket...
             if None in buckets:
                 del buckets[None]
-        v.libraries = libs_minecraft + list(dict.fromkeys(new_libs_minecraft))
+        v.libraries = filter_downloadable_libraries(
+            libs_minecraft + list(dict.fromkeys(new_libs_minecraft))
+        )
 
         if is_lwjgl_3:
             lwjgl_dependency = Dependency(uid=LWJGL3_COMPONENT)
@@ -609,12 +627,16 @@ def main():
             )
             if not v.additional_jvm_args:
                 v.additional_jvm_args = []
-            v.additional_jvm_args.extend(adapt_new_style_jvm_arguments(mojang_version.arguments))
+            v.additional_jvm_args.extend(
+                adapt_new_style_jvm_arguments(mojang_version.arguments)
+            )
             # NOTE(2026-11-17): Mitigate Java4Shell https://calif.io/java4shell
             # See FabricMC announcement: https://discord.com/channels/507304429255393322/507304986921664533/1572375335331303548
             # And Mitigation section here: https://access.redhat.com/security/vulnerabilities/RHSB-2026-018
             if max(v.compatible_java_majors) >= 17:
-                v.additional_jvm_args.extend(["-XX:-UseBASE64Intrinsics"])
+                v.additional_jvm_args.extend(
+                    ["-XX:-UseBASE64Intrinsics"]
+                )
         out_filename = os.path.join(
             LAUNCHER_DIR, MINECRAFT_COMPONENT, f"{v.version}.json"
         )
@@ -632,6 +654,7 @@ def main():
                 v.additional_traits = []
             if v.version != "13w23b":
                 v.additional_traits.append("legacyLaunch")
+                v.additional_traits.append("noapplet")
             v.additional_traits.append("texturepacks")
 
         v.write(out_filename)
