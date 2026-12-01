@@ -5204,7 +5204,8 @@
   {
     "_comment": "Add linux-riscv64 support for LWJGL 3.4.3",
     "match": [
-      "org.lwjgl:lwjgl-sdl:3.4.3"
+      "org.lwjgl:lwjgl-sdl:3.4.3",
+      "org.lwjgl:lwjgl-sdl:3.4.3-mojang"
     ],
     "additionalLibraries": [
       {
@@ -5230,7 +5231,8 @@
   {
     "_comment": "Add linux-riscv64 support for LWJGL 3.4.3",
     "match": [
-      "org.lwjgl:lwjgl-jemalloc:3.4.3"
+      "org.lwjgl:lwjgl-jemalloc:3.4.3",
+      "org.lwjgl:lwjgl-jemalloc:3.4.3-mojang"
     ],
     "additionalLibraries": [
       {
@@ -5256,7 +5258,8 @@
   {
     "_comment": "Add linux-riscv64 support for LWJGL 3.4.3",
     "match": [
-      "org.lwjgl:lwjgl-openal:3.4.3"
+      "org.lwjgl:lwjgl-openal:3.4.3",
+      "org.lwjgl:lwjgl-openal:3.4.3-mojang"
     ],
     "additionalLibraries": [
       {
@@ -5282,7 +5285,8 @@
   {
     "_comment": "Add linux-riscv64 support for LWJGL 3.4.3",
     "match": [
-      "org.lwjgl:lwjgl-opengl:3.4.3"
+      "org.lwjgl:lwjgl-opengl:3.4.3",
+      "org.lwjgl:lwjgl-opengl:3.4.3-mojang"
     ],
     "additionalLibraries": [
       {
@@ -5308,7 +5312,8 @@
   {
     "_comment": "Add linux-riscv64 support for LWJGL 3.4.3",
     "match": [
-      "org.lwjgl:lwjgl-stb:3.4.3"
+      "org.lwjgl:lwjgl-stb:3.4.3",
+      "org.lwjgl:lwjgl-stb:3.4.3-mojang"
     ],
     "additionalLibraries": [
       {
@@ -5334,7 +5339,8 @@
   {
     "_comment": "Add linux-riscv64 support for LWJGL 3.4.3",
     "match": [
-      "org.lwjgl:lwjgl-shaderc:3.4.3"
+      "org.lwjgl:lwjgl-shaderc:3.4.3",
+      "org.lwjgl:lwjgl-shaderc:3.4.3-mojang"
     ],
     "additionalLibraries": [
       {
@@ -5360,7 +5366,8 @@
   {
     "_comment": "Add linux-riscv64 support for LWJGL 3.4.3",
     "match": [
-      "org.lwjgl:lwjgl-spvc:3.4.3"
+      "org.lwjgl:lwjgl-spvc:3.4.3",
+      "org.lwjgl:lwjgl-spvc:3.4.3-mojang"
     ],
     "additionalLibraries": [
       {
@@ -5386,7 +5393,8 @@
   {
     "_comment": "Add linux-riscv64 support for LWJGL 3.4.3",
     "match": [
-      "org.lwjgl:lwjgl-vma:3.4.3"
+      "org.lwjgl:lwjgl-vma:3.4.3",
+      "org.lwjgl:lwjgl-vma:3.4.3-mojang"
     ],
     "additionalLibraries": [
       {
@@ -5412,7 +5420,8 @@
   {
     "_comment": "Add linux-riscv64 support for LWJGL 3.4.3",
     "match": [
-      "org.lwjgl:lwjgl:3.4.3"
+      "org.lwjgl:lwjgl:3.4.3",
+      "org.lwjgl:lwjgl:3.4.3-mojang"
     ],
     "additionalLibraries": [
       {
@@ -5718,7 +5727,8 @@
   {
     "_comment": "Add linux-arm64 support for LWJGL 3.4.3",
     "match": [
-      "org.lwjgl:lwjgl-shaderc:3.4.3"
+      "org.lwjgl:lwjgl-shaderc:3.4.3",
+      "org.lwjgl:lwjgl-shaderc:3.4.3-mojang"
     ],
     "additionalLibraries": [
       {
@@ -5744,7 +5754,8 @@
   {
     "_comment": "Add linux-arm64 support for LWJGL 3.4.3",
     "match": [
-      "org.lwjgl:lwjgl-spvc:3.4.3"
+      "org.lwjgl:lwjgl-spvc:3.4.3",
+      "org.lwjgl:lwjgl-spvc:3.4.3-mojang"
     ],
     "additionalLibraries": [
       {
@@ -5770,7 +5781,8 @@
   {
     "_comment": "Add linux-arm64 support for LWJGL 3.4.3",
     "match": [
-      "org.lwjgl:lwjgl-vma:3.4.3"
+      "org.lwjgl:lwjgl-vma:3.4.3",
+      "org.lwjgl:lwjgl-vma:3.4.3-mojang"
     ],
     "additionalLibraries": [
       {
@@ -5796,7 +5808,8 @@
   {
     "_comment": "Add linux-arm64 support for LWJGL 3.4.3",
     "match": [
-      "org.lwjgl:lwjgl-sdl:3.4.3"
+      "org.lwjgl:lwjgl-sdl:3.4.3",
+      "org.lwjgl:lwjgl-sdl:3.4.3-mojang"
     ],
     "additionalLibraries": [
       {
@@ -5822,7 +5835,8 @@
   {
     "_comment": "Add linux-arm64 support for LWJGL 3.4.3",
     "match": [
-      "org.lwjgl:lwjgl-jemalloc:3.4.3"
+      "org.lwjgl:lwjgl-jemalloc:3.4.3",
+      "org.lwjgl:lwjgl-jemalloc:3.4.3-mojang"
     ],
     "additionalLibraries": [
       {
@@ -5848,7 +5862,8 @@
   {
     "_comment": "Add linux-arm64 support for LWJGL 3.4.3",
     "match": [
-      "org.lwjgl:lwjgl-openal:3.4.3"
+      "org.lwjgl:lwjgl-openal:3.4.3",
+      "org.lwjgl:lwjgl-openal:3.4.3-mojang"
     ],
     "additionalLibraries": [
       {
@@ -5874,7 +5889,8 @@
   {
     "_comment": "Add linux-arm64 support for LWJGL 3.4.3",
     "match": [
-      "org.lwjgl:lwjgl-opengl:3.4.3"
+      "org.lwjgl:lwjgl-opengl:3.4.3",
+      "org.lwjgl:lwjgl-opengl:3.4.3-mojang"
     ],
     "additionalLibraries": [
       {
@@ -5900,7 +5916,8 @@
   {
     "_comment": "Add linux-arm64 support for LWJGL 3.4.3",
     "match": [
-      "org.lwjgl:lwjgl-stb:3.4.3"
+      "org.lwjgl:lwjgl-stb:3.4.3",
+      "org.lwjgl:lwjgl-stb:3.4.3-mojang"
     ],
     "additionalLibraries": [
       {
@@ -5926,7 +5943,8 @@
   {
     "_comment": "Add linux-arm64 support for LWJGL 3.4.3",
     "match": [
-      "org.lwjgl:lwjgl-spng:3.4.3"
+      "org.lwjgl:lwjgl-spng:3.4.3",
+      "org.lwjgl:lwjgl-spng:3.4.3-mojang"
     ],
     "additionalLibraries": [
       {
@@ -5952,7 +5970,8 @@
   {
     "_comment": "Add linux-arm64 support for LWJGL 3.4.3",
     "match": [
-      "org.lwjgl:lwjgl:3.4.3"
+      "org.lwjgl:lwjgl:3.4.3",
+      "org.lwjgl:lwjgl:3.4.3-mojang"
     ],
     "additionalLibraries": [
       {
