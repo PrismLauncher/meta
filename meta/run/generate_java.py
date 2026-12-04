@@ -164,7 +164,10 @@ def mojang_runtime_to_java_runtime(
     if major and security:
         version_parts = [int(major), 0, int(security)]
     else:
-        version_parts = [int(part) for part in mojang_runtime.version.name.split(".")]
+        base, _, buildstr = mojang_runtime.version.name.partition("-")
+        version_parts = [int(part) for part in base.split(".")]
+
+    buildstr = buildstr or None
 
     while len(version_parts) < 3:
         version_parts.append(0)
