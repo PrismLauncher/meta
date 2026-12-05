@@ -2,6 +2,7 @@ import os
 from datetime import datetime
 from typing import List, Tuple, Dict, Optional
 
+from meta.common import load_model
 from meta.common import ensure_component_dir, launcher_path, upstream_path
 from meta.common.conflicts import loader_conflicts
 from meta.common.liteloader import LITELOADER_COMPONENT, VERSIONS_FILE
@@ -97,7 +98,7 @@ def process_versions(index: LiteloaderIndex) -> Tuple[List[MetaVersion], List[st
 
 
 def main():
-    index = LiteloaderIndex.parse_file(os.path.join(UPSTREAM_DIR, VERSIONS_FILE))
+    index = load_model(LiteloaderIndex, os.path.join(UPSTREAM_DIR, VERSIONS_FILE))
 
     all_versions, recommended = process_versions(index)
 

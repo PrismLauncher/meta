@@ -2,6 +2,7 @@ import hashlib
 import os
 from operator import attrgetter
 
+from meta.common import load_model
 from meta.common import launcher_path, file_hash
 
 
@@ -27,8 +28,8 @@ for package in sorted(os.listdir(LAUNCHER_DIR)):
     if package in ignore:
         continue
 
-    sharedData = MetaPackage.parse_file(
-        os.path.join(LAUNCHER_DIR, package, "package.json")
+    sharedData = load_model(
+        MetaPackage, os.path.join(LAUNCHER_DIR, package, "package.json")
     )
     recommendedVersions = set()
     if sharedData.recommended:
@@ -44,7 +45,7 @@ for package in sorted(os.listdir(LAUNCHER_DIR)):
         # parse and hash the version file
         filepath = LAUNCHER_DIR + "/%s/%s" % (package, filename)
         filehash = file_hash(filepath, hashlib.sha256)
-        versionFile = MetaVersion.parse_file(filepath)
+        versionFile = load_model(MetaVersion, filepath)
         is_recommended = versionFile.version in recommendedVersions
 
         versionEntry = MetaVersionIndexEntry.from_meta_version(
