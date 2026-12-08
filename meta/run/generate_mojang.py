@@ -51,10 +51,18 @@ ensure_component_dir(LWJGL_COMPONENT)
 ensure_component_dir(LWJGL3_COMPONENT)
 
 
-def map_log4j_artifact(version):
+def map_log4j_artifact(name):
+    version = name.version
+    if version == "2.0-beta9":
+        return "2.0-beta9-fixed", "https://files.prismlauncher.org/maven/%s"
+
     x = pversion.parse(version)
     if x <= pversion.parse("2.0"):
-        return "2.0-beta9-fixed", "https://files.prismlauncher.org/maven/%s"
+        if name.artifact == "log4j-core":
+            return "2.0-rc2-fixed", "https://files.prismlauncher.org/maven/%s"
+        else:
+            # NOTE: only log4j-core needs to be patched according to https://access.redhat.com/security/vulnerabilities/RHSB-2021-009
+            return None, None
     if x <= pversion.parse("2.17.1"):
         return (
             "2.17.1",
@@ -73,6 +81,12 @@ LOG4J_HASHES = {
             "sha1": "677991ea2d7426f76309a73739cecf609679492c",
             "size": 677588,
         },
+    },
+    "2.0-rc2-fixed": {
+        "log4j-core": {
+            "sha1": "8eeb0cfcb0394cff9ba39f166541ff9af01289e1",
+            "size": 767788
+        }
     },
     "2.17.1": {
         "log4j-api": {
@@ -522,7 +536,7 @@ def main():
                     bucket.release_time = v.release_time
             # FIXME: workaround for insane log4j nonsense from December 2021. Probably needs adjustment.
             elif lib.name.is_log4j():
-                version_override, maven_override = map_log4j_artifact(lib.name.version)
+                version_override, maven_override = map_log4j_artifact(lib.name)
 
                 if version_override and maven_override:
                     if version_override not in LOG4J_HASHES:
