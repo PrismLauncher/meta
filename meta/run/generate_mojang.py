@@ -8,7 +8,7 @@ from pprint import pprint
 from packaging import version as pversion
 from typing import Optional, List
 
-from meta.common import ensure_component_dir, launcher_path, upstream_path
+from meta.common import ensure_component_dir, launcher_path, upstream_path, LAUNCHER_MAVEN
 from meta.common.mojang import (
     STATIC_LEGACY_SERVICES_FILE,
     VERSION_MANIFEST_FILE,
@@ -54,12 +54,12 @@ ensure_component_dir(LWJGL3_COMPONENT)
 def map_log4j_artifact(name):
     version = name.version
     if version == "2.0-beta9":
-        return "2.0-beta9-fixed", "https://files.prismlauncher.org/maven/%s"
+        return "2.0-beta9-fixed", LAUNCHER_MAVEN
 
     x = pversion.parse(version)
     if x <= pversion.parse("2.0"):
         if name.artifact == "log4j-core":
-            return "2.0-rc2-fixed", "https://files.prismlauncher.org/maven/%s"
+            return "2.0-rc2-fixed", LAUNCHER_MAVEN
         else:
             # NOTE: only log4j-core needs to be patched according to https://access.redhat.com/security/vulnerabilities/RHSB-2021-009
             return None, None
