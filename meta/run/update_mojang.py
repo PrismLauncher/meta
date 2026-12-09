@@ -89,7 +89,9 @@ MOJANG_JAVA_URL = "https://piston-meta.mojang.com/v1/products/java-runtime/2ec0c
 
 
 def update_javas():
-    r = sess.get(MOJANG_JAVA_URL)
+    # see https://github.com/PrismLauncher/meta/issues/194
+    # always revalidate, never trust the 14 days of cache
+    r = sess.get(MOJANG_JAVA_URL, headers={"Cache-Control": "no-cache"})
     r.raise_for_status()
 
     remote_javas = JavaIndex(__root__=r.json())
