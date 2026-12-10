@@ -1,6 +1,7 @@
 import json
 import os
 
+import requests
 from meta.common import upstream_path, ensure_upstream_dir, default_session
 from meta.common.liteloader import VERSIONS_FILE, BASE_DIR
 from meta.model.liteloader import LiteloaderIndex
@@ -14,8 +15,12 @@ sess = default_session()
 
 def main():
     # get the remote version list
-    r = sess.get("http://dl.liteloader.com/versions/versions.json")
-    r.raise_for_status()
+    try:
+        r = sess.get("http://dl.liteloader.com/versions/versions.json")
+        r.raise_for_status()
+    except requests.RequestException as e:
+        print(f"Failed to get LiteLoader: {e}")
+        return
 
     # make sure it's JSON
     main_json = r.json()
