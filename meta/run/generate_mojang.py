@@ -650,7 +650,7 @@ def main():
             # And Mitigation section here: https://access.redhat.com/security/vulnerabilities/RHSB-2026-018
             if max(v.compatible_java_majors) >= 17:
                 v.additional_jvm_args.extend(
-                    ["-XX:+UnlockDiagnosticVMOptions", "-XX:-UseBASE64Intrinsics"]
+                    ["-XX:-UseBASE64Intrinsics"]
                 )
         out_filename = os.path.join(
             LAUNCHER_DIR, MINECRAFT_COMPONENT, f"{v.version}.json"
